@@ -1,8 +1,8 @@
 {
   "name": "ai-legends",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Production-ready AI platform of legendary agents — multi-persona, streaming, tool-ready (2026 standards)",
+  "description": "Production-ready AI platform of legendary agents — tools, memory, orchestration, observability (2026–2030)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -1,97 +1,99 @@
 # AI Legends
 
 **Production-ready multi-agent platform of legendary AI personas.**  
-Built to 2026 standards: typed agents, streaming UI, modular providers, and a clear path to durable orchestration.
+Built for 2026–2030 standards: typed agents, tool calling, structured outputs, persistent memory hooks, orchestration, and observability.
 
 [![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org)
 [![Vercel AI SDK](https://img.shields.io/badge/AI_SDK-4.x-blue)](https://sdk.vercel.ai)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue)](https://www.typescriptlang.org)
 
-## What is this?
+## v0.2 Features
 
-AI Legends lets users converse with carefully designed legendary personas (Ada Lovelace, Nikola Tesla, Leonardo da Vinci, Hypatia, Richard Feynman, and more).  
-
-v0 focuses on:
-
-- Clean, typed persona registry (`lib/agents/legends.ts`)
-- Streaming chat via **Vercel AI SDK**
-- Provider abstraction (OpenAI / Anthropic ready, easy to add Grok etc.)
-- Modern dark UI with persona switching
-- Production scaffolding (strict TypeScript, env separation, clear structure)
+| Feature | Status | Notes |
+|---------|--------|-------|
+| Tool calling + structured outputs | ✅ | Zod tools, `maxSteps`, per-legend active tools |
+| Persistent memory | ✅ | `MemoryStore` interface + in-memory impl; Postgres/Redis ready |
+| Multi-agent orchestration | ✅ | Router + council mode heuristics |
+| Observability hooks | ✅ | Structured run events, duration, token meta |
+| Character creation UI | ✅ | `/create` form + `/api/legends` |
 
 ## Quick Start
 
 ```bash
-# 1. Clone
 git clone https://github.com/Souravsuvro/ai-legends.git
 cd ai-legends
-
-# 2. Install
 npm install
-
-# 3. Environment
 cp .env.example .env.local
 # Add OPENAI_API_KEY or ANTHROPIC_API_KEY
-
-# 4. Run
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+- Chat: http://localhost:3000  
+- Create legend: http://localhost:3000/create  
 
-## Project Structure
+## Architecture (v0.2)
 
 ```
-ai-legends/
-├── app/
-│   ├── api/chat/route.ts     # Streaming chat endpoint
-│   ├── globals.css
-│   ├── layout.tsx
-│   └── page.tsx              # Main chat surface
-├── components/
-│   └── chat.tsx              # Client chat UI + legend switcher
-├── lib/
-│   ├── agents/legends.ts     # Persona definitions & system prompts
-│   ├── ai/provider.ts        # Model provider factory
-│   └── utils.ts
-├── .env.example
-├── package.json
-└── README.md
+lib/
+  agents/legends.ts      # Persona registry
+  agents/orchestrator.ts # Route / council planning
+  tools/index.ts         # Shared Zod tools
+  memory/store.ts        # MemoryStore interface + in-memory
+  observability/logger.ts
+  ai/provider.ts
+app/
+  api/chat/route.ts      # Streaming + tools + memory hooks
+  api/memory/route.ts
+  api/legends/route.ts
+  create/page.tsx        # Character creation UI
 ```
 
-## Current Legends (v0)
+## Tools (v0.2)
 
-| ID        | Name               | Focus                              |
-|-----------|--------------------|------------------------------------|
-| `ada`     | Ada Lovelace       | Algorithms, structure, poetry of code |
-| `tesla`   | Nikola Tesla       | Energy, systems, bold engineering  |
-| `da-vinci`| Leonardo da Vinci  | Observation, art + mechanics       |
-| `hypatia` | Hypatia            | Reason, geometry, teaching         |
-| `feynman` | Richard Feynman    | First principles, clear explanation|
+- `knowledgeLookup` — grounding / RAG stub  
+- `calculate` — pure helper stub  
+- `eraContext` — historical context stub  
 
-## Roadmap (next increments)
+Replace stubs with real RAG, mathjs, and timeline services before production traffic.
 
-- [ ] Tool calling & structured output per legend
-- [ ] Persistent conversation memory (Postgres / Redis)
-- [ ] Multi-agent collaboration (Orchestrator routes between legends)
-- [ ] Vercel AI SDK ToolLoopAgent / eve harness integration
-- [ ] Evaluation suite & observability (LangSmith / Vercel Analytics)
-- [ ] Character marketplace & user-created legends
-- [ ] Voice + image generation for legends
-- [ ] Export to game engines / Unity / Unreal plugins
+## Memory
 
-## Production Notes
+```ts
+interface MemoryStore {
+  getThread(id): Promise<Thread | null>
+  createThread(legendId, title?): Promise<Thread>
+  appendMessage(threadId, message): Promise<MessageRecord>
+  listThreads(limit?): Promise<Thread[]>
+  deleteThread(id): Promise<void>
+}
+```
 
-- **Models**: Prefer Claude Sonnet or GPT-4.1 class for reasoning quality.
-- **Safety**: System prompts keep personas educational & creative. Add guardrails before public launch.
-- **Observability**: Log legendId + latency in the chat route; wire OpenTelemetry later.
-- **Deployment**: Zero-config on Vercel. Set the same env vars in the project settings.
+Default: in-memory. Production: implement with Neon/Postgres + Drizzle/Prisma or Redis.
+
+## Orchestration
+
+- `single` — one legend (default)  
+- `route` — keyword / classifier handoff  
+- `council` — primary + secondary legends (synthesis path next)
+
+## Observability
+
+`logEvent({ type, legendId, threadId, durationMs, meta })`  
+Buffer + console in dev. Set `AI_LEGENDS_OTEL=1` for future OpenTelemetry export.
+
+## Roadmap
+
+- [ ] Real RAG + vector memory  
+- [ ] Postgres checkpointer / durable threads  
+- [ ] Human-in-the-loop tool approval  
+- [ ] Council synthesizer agent  
+- [ ] LangSmith / Vercel AI Gateway tracing  
+- [ ] Custom legend selector in chat UI  
+- [ ] Voice + image generation for legends  
 
 ## License
 
-MIT — build legendary things.
-
----
+MIT
 
 **Maintainer**: Sourav Sarker Suvra  
 **Repo**: https://github.com/Souravsuvro/ai-legends
